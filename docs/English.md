@@ -6,7 +6,7 @@
 
 [中文](../README.md) · Windows 0.2.0 preview · MIT · Portable · Offline
 
-**cunmou** is a silent screen recorder for Windows, formerly called 本地录屏 (Local Screen Recorder). Recording and compression run entirely on your PC. The 0.2.0 preview still uses the original name in the app and executable.
+**cunmou** is a silent screen recorder for Windows, formerly called 本地录屏 (Local Screen Recorder). Recording and compression run entirely on your PC. Images on this page preview the new mountain icon and development build. The 0.2.0 downloads still use the original name and icon.
 
 Save a display recording as an H.264 MP4. Pause and resume without leaving gaps in the video. Use the tray controls, highlight clicks, or show selected shortcuts. Compression keeps the original and only saves a smaller copy after a decode check.
 
@@ -27,6 +27,10 @@ Extract the ZIP and open `本地录屏.exe`. The UI is in Chinese. Both editions
 Closing the window minimizes to the tray by default. Recording continues. Hover for 250 ms when idle or 900 ms during recording. Use the right-click menu to exit.
 
 ![Recording controls](recording.png)
+
+In the development build, the tray uses a gold ring for idle, a red dot for recording and two gold bars for pause. These are actual 32 px tray icons at 200% scaling on Windows 11.
+
+![Idle](tray-idle.png) Idle　 ![Recording](tray-recording.png) Recording　 ![Paused](tray-paused.png) Paused
 
 **Privacy.** No microphone or system audio is captured. Optional shortcut hints are off by default and limited to selected commands during recording. The app skips recognized text fields and unknown focus, and does not store key logs. Pause before sensitive actions. Anything visible on the display can appear in the video.
 
