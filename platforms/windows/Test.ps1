@@ -1,9 +1,16 @@
 ﻿$ErrorActionPreference='Stop'
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
-$exe = Join-Path $root 'out\windows\本地录屏.exe'
-$test = Join-Path $root 'tests-output'
+$exe = Join-Path $root 'out\windows-native\本地录屏.exe'
+$test = Join-Path $root 'tests-output\native'
 New-Item -ItemType Directory -Force -Path $test | Out-Null
-$p = Start-Process -FilePath $exe -ArgumentList ('--self-test "'+$test+'"') -WindowStyle Hidden -Wait -PassThru
+# FFmpeg and FFprobe are external QA tools only. Run the app without their PATH entries.
+if(Test-Path (Join-Path (Split-Path $exe) 'ffmpeg.exe')){throw 'Remove adjacent FFmpeg for standalone check'}
+$savedPath=$env:Path
+try{
+    $env:Path="$env:WINDIR\System32;$env:WINDIR"
+    if(Get-Command ffmpeg.exe -ErrorAction SilentlyContinue){throw 'FFmpeg is still in the system PATH'}
+    $p=Start-Process -FilePath $exe -ArgumentList ('--self-test "'+$test+'"') -WindowStyle Hidden -Wait -PassThru
+}finally{$env:Path=$savedPath}
 $report = Get-Content -LiteralPath (Join-Path $test 'self-test.txt') -Encoding UTF8
 $report
 if ($p.ExitCode -ne 0) { throw 'App self-test failed' }
@@ -23,7 +30,11 @@ $fixture=Join-Path $gui 'compression-fixture.mp4'
 & ffmpeg -nostdin -v error -xerror -y -f lavfi -i 'testsrc2=size=320x180:rate=30' -f lavfi -i 'anullsrc=r=48000:cl=stereo' -t 3 -c:v libx264 -preset ultrafast -crf 10 -c:a aac $fixture
 if ($LASTEXITCODE -ne 0) { throw 'Compression fixture failed' }
 $before=Get-FileHash -LiteralPath $fixture -Algorithm SHA256
-$g=Start-Process -FilePath $exe -ArgumentList ('--gui-self-test "'+$gui+'"') -WindowStyle Hidden -Wait -PassThru
+$savedPath=$env:Path
+try{
+    $env:Path="$env:WINDIR\System32;$env:WINDIR"
+    $g=Start-Process -FilePath $exe -ArgumentList ('--gui-self-test "'+$gui+'"') -WindowStyle Hidden -Wait -PassThru
+}finally{$env:Path=$savedPath}
 Get-Content -LiteralPath (Join-Path $gui 'gui-self-test.txt') -Encoding UTF8
 if ($g.ExitCode -ne 0) { throw 'WinForms button test failed' }
 $after=Get-FileHash -LiteralPath $fixture -Algorithm SHA256
@@ -32,5 +43,7 @@ $small=Get-ChildItem -LiteralPath $gui -Filter 'compression-fixture-压缩-*.mp4
 if (!$small) { throw 'Compressed file missing' }
 $meta=(& ffprobe -v error -show_streams -of json $small.FullName | ConvertFrom-Json)
 if (@($meta.streams).Count -ne 2 -or $meta.streams[0].width -ne 320 -or $meta.streams[0].height -ne 180 -or $meta.streams[1].codec_name -ne 'aac') { throw 'Compression changed resolution or lost audio' }
+& ffmpeg -nostdin -v error -xerror -i $small.FullName -map 0 -f null NUL
+if ($LASTEXITCODE -ne 0) { throw 'Compressed file failed external decode' }
 $sourceBytes=(Get-Item -LiteralPath $fixture).Length
 "PASS: no source changes, original 320x180 and AAC retained, $sourceBytes -> $($small.Length) bytes"

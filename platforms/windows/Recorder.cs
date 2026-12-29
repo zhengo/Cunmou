@@ -31,7 +31,7 @@ internal static class Program {
         string video = Path.Combine(dir, "synthetic.mp4");
         try {
             if (File.Exists(video)) File.Delete(video);
-            using (var session = new Session(video, new Rectangle(0,0,320,180), new Size(320,180), false, false, 30, 19, true)) {
+            using (var session = new Session(video, new Rectangle(0,0,320,180), new Size(320,180), false, false, 30, true)) {
                 session.Start();
                 if (!SpinWait.SpinUntil(() => session.Frames >= 6 || session.Job.IsCompleted, 8000)) throw new Exception("No encoded frames.");
                 if (session.Job.IsCompleted) session.Job.GetAwaiter().GetResult();
@@ -119,7 +119,7 @@ internal sealed partial class RecorderForm : Form {
             string stamp=DateTime.Now.ToString("yyyyMMdd-HHmmss-fff",System.Globalization.CultureInfo.InvariantCulture);
             string path=Path.Combine(folder,"录屏-"+stamp+".mp4");
             if(testFolder!=null){bounds=new Rectangle(0,0,320,180);size=bounds.Size;}
-            current=new Session(path,bounds,size,pointer.Checked,clicks.Checked,q==2?24:30,q==2?24:19,testFolder!=null,keys.Checked);
+            current=new Session(path,bounds,size,pointer.Checked,clicks.Checked,q==2?24:30,testFolder!=null,keys.Checked);
             session=current; current.Start(); RefreshControls(); ShowLive();
             string completed=await current.Job;
             latest=completed; compressed=null; SetStatus("已保存");
@@ -246,7 +246,7 @@ internal sealed class Session : IDisposable {
     readonly Size size;
     readonly bool pointer, clicks, synthetic, showHints;
     volatile bool clearHints;
-    readonly int fps, crf;
+    readonly int fps;
     readonly object gate=new object();
     readonly Stopwatch active=new Stopwatch();
     readonly ManualResetEventSlim wake=new ManualResetEventSlim(false);
@@ -256,115 +256,75 @@ internal sealed class Session : IDisposable {
     internal bool Paused {get{lock(gate)return paused;}}
     internal long Frames {get{return Interlocked.Read(ref frames);}}
     internal TimeSpan Elapsed {get{lock(gate)return active.Elapsed;}}
-    internal Session(string path, Rectangle bounds, Size size, bool pointer, bool clicks, int fps, int crf, bool synthetic, bool hints=false) {
+    internal Session(string path, Rectangle bounds, Size size, bool pointer, bool clicks, int fps, bool synthetic, bool hints=false) {
         showHints=hints&&!synthetic;
         file=path; Temporary=Path.ChangeExtension(path,"partial.mp4"); this.bounds=bounds; this.size=size;
-        this.pointer=pointer;this.clicks=clicks;this.fps=fps;this.crf=crf;this.synthetic=synthetic;
+        this.pointer=pointer;this.clicks=clicks;this.fps=fps;this.synthetic=synthetic;
     }
     internal void Start(){if(Job!=null)throw new InvalidOperationException("本次录制已启动。");Job=Task.Factory.StartNew<string>(Run,CancellationToken.None,TaskCreationOptions.LongRunning,TaskScheduler.Default);}
     internal void Pause(){lock(gate){if(stopping||paused)return;paused=true;clearHints=true;active.Stop();}wake.Set();}
     internal void Resume(){lock(gate){if(stopping||!paused)return;paused=false;if(ready)active.Start();}wake.Set();}
     internal void Stop(){lock(gate){stopping=true;active.Stop();}wake.Set();}
     public void Dispose(){if(Job==null || Job.IsCompleted)wake.Dispose();}
-    internal static string Encoder(){
-        string nearby=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"ffmpeg.exe");
-        if(File.Exists(nearby))return nearby;
-        var path=Environment.GetEnvironmentVariable("PATH")??"";
-        foreach(var p in path.Split(Path.PathSeparator))try {
-            if(string.IsNullOrWhiteSpace(p))continue; string f=Path.Combine(p.Trim().Trim('"'),"ffmpeg.exe"); if(File.Exists(f))return f;
-        }catch(ArgumentException){}
-        throw new FileNotFoundException("未找到 FFmpeg。请把 ffmpeg.exe 放到本程序旁边，或加入 PATH。");
-    }
-    [DllImport("kernel32.dll",SetLastError=true)]
-    static extern bool WriteFile(Microsoft.Win32.SafeHandles.SafeFileHandle pipe,IntPtr data,int size,out int written,IntPtr overlapped);
     string Run(){
-        var err=new StringBuilder();
         var source=synthetic?size:bounds.Size;
-        string scale=source==size?"":" -filter_threads 4 -vf scale="+size.Width+":"+size.Height+":flags=bicubic";
-        // Fill the anonymous pipe before starting the clock. FFmpeg consumes this prefix
-        // during startup, without interpreting it as pixels or a frame.
-        const int prefixBytes=65536;
-        var cli="-hide_banner -loglevel error -nostdin -n -skip_initial_bytes "+prefixBytes+" -f rawvideo -pixel_format bgr0 -video_size "+source.Width+"x"+source.Height+" -framerate "+fps+
-            " -i pipe:0"+scale+" -an -c:v libx264 -threads 4 -preset ultrafast -tune zerolatency -crf "+crf+" -pix_fmt yuv420p -movflags +faststart \""+Temporary+"\"";
-        using(var p=new Process()){
-            p.StartInfo=new ProcessStartInfo(Encoder(),cli){UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true,RedirectStandardError=true};
-            p.ErrorDataReceived+=(s,e)=>{if(e.Data!=null)lock(err){if(err.Length<3000)err.AppendLine(e.Data);}};
-            p.Start();p.BeginErrorReadLine();
-            try {
-                using(var input=p.StandardInput.BaseStream)
-                using(var screen=synthetic?null:new ScreenBuffer(bounds))
-                using(var hint=showHints?new ShortcutHint(bounds):null)
-                using(var canvas=synthetic?new Bitmap(size.Width,size.Height,PixelFormat.Format32bppRgb):null)
-                using(var g=synthetic?Graphics.FromImage(canvas):null)
-                using(var ring=new Pen(Color.FromArgb(240,255,185,0),4f)){
-                    // Use the existing DIB directly on Windows. Keep the managed buffer for synthetic tests.
-                    var pipe=synthetic?null:input as FileStream;
-                    int frameBytes=checked(source.Width*source.Height*4);
-                    byte[] pixels=pipe==null?new byte[frameBytes]:null;
-                    bool left=false,right=false; long clicked=-500;
-                    input.Write(new byte[prefixBytes],0,prefixBytes);
-                    input.Flush();
-                    lock(gate){ready=true;if(!paused&&!stopping)active.Start();}
-                    while(true){
-                        bool isPaused,finishing; long ms;
-                        lock(gate){finishing=stopping;isPaused=paused;ms=active.ElapsedMilliseconds;}
-                        long next=Frames;
-                        if(finishing && (next==0 || next>=(ms*fps+999)/1000))break;
-                        if(isPaused&&!finishing){wake.Wait(150);wake.Reset();continue;}
-                        long due=ms*fps/1000;
-                        if(next>due){wake.Wait((int)Math.Max(1,Math.Min(33,(next*1000+fps-1)/fps-ms)));wake.Reset();continue;}
-                        if(due-next>fps*3)throw new IOException("编码速度不足。请选「较小 · 720p 24帧」重试。");
-                        // A late capture must not trigger a fresh screen read for every missed time slot.
-                        // Hold the previous frame for missed slots, including the tail after Stop.
-                        if(!finishing && (next==due || next==0)) {
-                            if(synthetic){
-                                g.Clear((due/6)%2==0?Color.RoyalBlue:Color.Teal);
-                                g.FillEllipse(Brushes.Gold,(int)(due*5%(size.Width-24)),55,24,24);
-                                var d=canvas.LockBits(new Rectangle(Point.Empty,size),ImageLockMode.ReadOnly,PixelFormat.Format32bppRgb);
-                                try{Marshal.Copy(d.Scan0,pixels,0,pixels.Length);}
-                                finally{canvas.UnlockBits(d);}
-                            } else {
-                                screen.Capture();
-                                UsingDuplication=screen.UsingDuplication;
-                                Point at;
-                                if(pointer && Native.DrawCursor(screen.DC,bounds,out at) && clicks){
-                                    bool l=Native.Left(),r=Native.Right(); if(l&&!left||r&&!right)clicked=ms; left=l;right=r;
-                                    if(ms-clicked<270)using(var overlay=Graphics.FromHdc(screen.DC))
-                                        overlay.DrawEllipse(ring,at.X-17,at.Y-17,34,34);
-                                }
-                                if(hint!=null){
-                                    if(clearHints){hint.Clear();clearHints=false;}
-                                    if(!Paused)hint.Paint(screen.DC,ms);
-                                }
-                                ScreenBuffer.GdiFlush();
-                                if(pipe==null)Marshal.Copy(screen.Bits,pixels,0,pixels.Length);
+        using(var media=new MediaSession()){
+            media.Record(Temporary,source,size,fps);
+            using(var screen=synthetic?null:new ScreenBuffer(bounds))
+            using(var hint=showHints?new ShortcutHint(bounds):null)
+            using(var canvas=synthetic?new Bitmap(size.Width,size.Height,PixelFormat.Format32bppRgb):null)
+            using(var g=synthetic?Graphics.FromImage(canvas):null)
+            using(var ring=new Pen(Color.FromArgb(240,255,185,0),4f)){
+                int frameBytes=checked(source.Width*source.Height*4);
+                bool left=false,right=false; long clicked=-500;
+                lock(gate){ready=true;if(!paused&&!stopping)active.Start();}
+                while(true){
+                    bool isPaused,finishing; long ms;
+                    lock(gate){finishing=stopping;isPaused=paused;ms=active.ElapsedMilliseconds;}
+                    long next=Frames;
+                    if(finishing && (next==0 || next>=(ms*fps+999)/1000))break;
+                    if(isPaused&&!finishing){wake.Wait(150);wake.Reset();continue;}
+                    long due=ms*fps/1000;
+                    if(next>due){wake.Wait((int)Math.Max(1,Math.Min(33,(next*1000+fps-1)/fps-ms)));wake.Reset();continue;}
+                    if(due-next>fps*3)throw new IOException("编码速度不足。请选「较小 · 720p 24帧」重试。");
+                    // A late capture must not trigger a fresh screen read for every missed time slot.
+                    // Hold the previous frame for missed slots, including the tail after Stop.
+                    if(!finishing && (next==due || next==0)) {
+                        if(synthetic){
+                            g.Clear((due/6)%2==0?Color.RoyalBlue:Color.Teal);
+                            g.FillEllipse(Brushes.Gold,(int)(due*5%(size.Width-24)),55,24,24);
+                        } else {
+                            screen.Capture();
+                            UsingDuplication=screen.UsingDuplication;
+                            Point at;
+                            if(pointer && Native.DrawCursor(screen.DC,bounds,out at) && clicks){
+                                bool l=Native.Left(),r=Native.Right(); if(l&&!left||r&&!right)clicked=ms; left=l;right=r;
+                                if(ms-clicked<270)using(var overlay=Graphics.FromHdc(screen.DC))
+                                    overlay.DrawEllipse(ring,at.X-17,at.Y-17,34,34);
                             }
+                            if(hint!=null){
+                                if(clearHints){hint.Clear();clearHints=false;}
+                                if(!Paused)hint.Paint(screen.DC,ms);
+                            }
+                            ScreenBuffer.GdiFlush();
                         }
-                        lock(gate){if(paused&&!stopping)continue;}
-                        if(pipe==null)input.Write(pixels,0,pixels.Length);
-                        else {
-                            int written;
-                            if(!WriteFile(pipe.SafeFileHandle,screen.Bits,frameBytes,out written,IntPtr.Zero))
-                                throw new Win32Exception(Marshal.GetLastWin32Error());
-                            if(written!=frameBytes)throw new IOException("写入视频帧不完整。");
-                        }
-                        Interlocked.Increment(ref frames);
                     }
+                    lock(gate){if(paused&&!stopping)continue;}
+                    if(synthetic){
+                        var d=canvas.LockBits(new Rectangle(Point.Empty,size),ImageLockMode.ReadOnly,PixelFormat.Format32bppRgb);
+                        try{media.Frame(d.Scan0,frameBytes,next,fps);}
+                        finally{canvas.UnlockBits(d);}
+                    }else media.Frame(screen.Bits,frameBytes,next,fps);
+                    Interlocked.Increment(ref frames);
                 }
+            }
 
-                if(!p.WaitForExit(45000)) {p.Kill();throw new IOException("视频封装超时，未生成正式文件。");}
-                p.WaitForExit();
-                if(p.ExitCode!=0||Frames==0||!File.Exists(Temporary)||new FileInfo(Temporary).Length<128){
-                    string detail;lock(err){detail=err.ToString().Trim();}
-                    throw new IOException(Frames==0&&p.ExitCode==0?"录制太短，没有可保存画面。":"FFmpeg 未能生成可用录像。"+(detail.Length>0?Environment.NewLine+detail:""));
-                }
-                File.Move(Temporary,file);return file;
-            } catch(Exception e) {
-                string detail; lock(err){detail=err.ToString().Trim();}
-                if(File.Exists(Temporary))detail+=(detail.Length>0?Environment.NewLine:"")+"未完成的文件保留在："+Temporary;
-                throw new IOException(e.Message+(detail.Length>0?Environment.NewLine+detail:""),e);
-            } finally {try{if(!p.HasExited && !p.WaitForExit(1500))p.Kill();}catch(InvalidOperationException){}}
+            if(Frames==0)throw new IOException("录制太短，没有可保存画面。");
+            media.Finish();
         }
+        if(!File.Exists(Temporary)||new FileInfo(Temporary).Length<128)throw new IOException("未能生成有效录像。");
+        File.Move(Temporary,file);
+        return file;
     }
 }
 
@@ -459,7 +419,6 @@ internal static class Native {
 
 internal static class Compressor {
     internal sealed class Result { internal string File; internal long Before,After; }
-    static string Q(string path) {return "\""+path+"\"";}
     internal static Result Run(string input,IProgress<int> progress) {
         var original=new FileInfo(input);
         if(!original.Exists || !input.EndsWith(".mp4",StringComparison.OrdinalIgnoreCase))throw new IOException("请选择一个已有的 MP4。");
@@ -468,43 +427,13 @@ internal static class Compressor {
         string candidate=stem+".partial.mp4", finalFile=stem+".mp4";
         long before=original.Length;
         try {
-            RunProcess("-hide_banner -loglevel error -nostdin -n -i "+Q(input)+" -map 0:v:0 -map 0:a? -c:v libx264 -threads 4 -preset slow -crf 23 -pix_fmt yuv420p -c:a copy -movflags +faststart "+Q(candidate),progress,false);
+            using(var m=new MediaSession())m.Transcode(input,candidate,progress);
             long after=new FileInfo(candidate).Length;
             if(after<=0)throw new IOException("未生成有效视频。");
             if(after>=before)return new Result{Before=before,After=after};
-            RunProcess("-hide_banner -loglevel error -nostdin -xerror -i "+Q(candidate)+" -map 0:v:0 -map 0:a? -f null NUL",progress,true);
+            using(var m=new MediaSession())m.Transcode(candidate,null,progress);
             File.Move(candidate,finalFile);
             return new Result{File=finalFile,Before=before,After=after};
         } finally {if(File.Exists(candidate))try{File.Delete(candidate);}catch(IOException){}catch(UnauthorizedAccessException){}}
-    }
-    static void RunProcess(string args,IProgress<int> progress,bool checking) {
-        using(var p=new Process()){
-            args=args.Replace("-loglevel error","-loglevel info -nostats -progress pipe:2");
-            p.StartInfo=new ProcessStartInfo(Session.Encoder(),args){UseShellExecute=false,CreateNoWindow=true,RedirectStandardError=true};
-            var errors=new StringBuilder();
-            int previous=checking?91:0;
-            progress.Report(previous);
-            p.Start();
-            double duration=0;
-            string line;
-            while((line=p.StandardError.ReadLine())!=null){
-                if(line.TrimStart().StartsWith("Duration:",StringComparison.Ordinal)){
-                    var m=System.Text.RegularExpressions.Regex.Match(line,@"Duration:\s*(\d+):(\d+):([\d.]+)");
-                    if(m.Success)duration=3600*double.Parse(m.Groups[1].Value)+60*double.Parse(m.Groups[2].Value)+
-                        double.Parse(m.Groups[3].Value,System.Globalization.CultureInfo.InvariantCulture);
-                    if(duration<=0)progress.Report(checking?-2:-1);
-                }
-                long us;
-                if(line.StartsWith("out_time_us=",StringComparison.Ordinal) && duration>0 && long.TryParse(line.Substring(12),out us)){
-                    double fraction=Math.Max(0,Math.Min(1,us/1000000.0/duration));
-                    int value=checking?91+(int)(fraction*8):(int)(fraction*90);
-                    if(value>previous){previous=value;progress.Report(value);}
-                }
-                if(errors.Length>5000)errors.Remove(0,errors.Length-3000);
-                errors.AppendLine(line);
-            }
-            p.WaitForExit();
-            if(p.ExitCode!=0)throw new IOException("FFmpeg 工作失败。"+Environment.NewLine+errors.ToString().Trim());
-        }
     }
 }

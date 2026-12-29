@@ -26,7 +26,7 @@ internal sealed partial class RecorderForm {
     }
     void BuildInterface() {
         SuspendLayout();
-        Text="本地录屏";
+        Text="本地录屏 · Windows 原生版";
         StartPosition=FormStartPosition.CenterScreen;
         FormBorderStyle=FormBorderStyle.FixedSingle;
         MaximizeBox=false;

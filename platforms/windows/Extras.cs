@@ -19,7 +19,7 @@ internal sealed partial class RecorderForm {
 
     internal static void Launch() {
         bool first;
-        using(var restore=new EventWaitHandle(false,EventResetMode.AutoReset,@"Local\LocalScreenRecorder.Open.6AA7236B",out first)){
+        using(var restore=new EventWaitHandle(false,EventResetMode.AutoReset,@"Local\LocalScreenRecorder.Native.Open.6AA7236B",out first)){
             if(!first){restore.Set();return;}
             using(var form=new RecorderForm()){
                 var handle=form.Handle;
