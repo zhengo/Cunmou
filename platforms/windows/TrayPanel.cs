@@ -91,7 +91,8 @@ internal sealed partial class RecorderForm {
             }catch(DllNotFoundException){}catch(EntryPointNotFoundException){}
             AutoScaleMode=AutoScaleMode.None;FormBorderStyle=FormBorderStyle.None;
             ShowInTaskbar=false;TopMost=true;StartPosition=FormStartPosition.Manual;
-            Text="本地录屏 · 托盘控制";
+            Text="寸眸 · 托盘控制";
+            Icon=owner.Icon;
             if(owner.testFolder!=null)Opacity=0;
             BackColor=Color.White;ForeColor=Ink;DoubleBuffered=true;
             Font=body=new Font("Microsoft YaHei UI",ScalePx(14),FontStyle.Regular,GraphicsUnit.Pixel);
@@ -104,7 +105,7 @@ internal sealed partial class RecorderForm {
             restore.FlatAppearance.BorderSize=0;
             restore.Click+=(s,e)=>owner.RestoreWindow();
             if(idle){
-                clock.Text="本地录屏";
+                clock.Text="寸眸";
                 state.Text=(owner.monitors.SelectedIndex<0?"无屏幕":owner.screens[owner.monitors.SelectedIndex].Primary?"主屏":"屏幕 "+(owner.monitors.SelectedIndex+1))+"  ·  "+(owner.quality.SelectedIndex==1?"原始":owner.quality.SelectedIndex==2?"720p":"1080p");
                 state.TextAlign=ContentAlignment.MiddleRight;state.ForeColor=Muted;state.AutoEllipsis=true;
                 toggle.Text="打开软件";toggle.Glyph=ActionButton.Symbol.None;

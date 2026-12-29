@@ -1,7 +1,7 @@
 ﻿$ErrorActionPreference='Stop'
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
-$exe = Join-Path $root 'out\windows-native\本地录屏.exe'
-$test = Join-Path $root 'tests-output\native'
+$exe = Join-Path $root 'out\windows-native-c1\寸眸.exe'
+$test = Join-Path $root 'tests-output\c1\native'
 New-Item -ItemType Directory -Force -Path $test | Out-Null
 # FFmpeg and FFprobe are external QA tools only. Run the app without their PATH entries.
 if(Test-Path (Join-Path (Split-Path $exe) 'ffmpeg.exe')){throw 'Remove adjacent FFmpeg for standalone check'}

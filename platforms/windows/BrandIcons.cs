@@ -1,0 +1,60 @@
+using System;
+using System.Drawing;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Windows.Forms;
+
+internal sealed partial class RecorderForm {
+    // Keep the notification icon at shell DPI, independent of the window monitor.
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)]
+    static extern IntPtr FindWindow(string className,string title);
+    [DllImport("user32.dll")]
+    static extern IntPtr SendMessage(IntPtr hwnd,int msg,IntPtr w,IntPtr l);
+    const int WM_SETICON=0x80;
+    Icon titleMark,taskMark,trayMark;
+    string markState;
+    int markDpi,shellDpi;
+
+    int ShellDpi(){
+        try{
+            IntPtr shell=FindWindow("Shell_TrayWnd",null);
+            if(shell!=IntPtr.Zero){
+                int scale=(int)GetDpiForWindow(shell);
+                if(scale>0)return scale;
+            }
+        }catch(EntryPointNotFoundException){}
+        return dpi>0?dpi:96;
+    }
+    static Icon ReadMark(string state,int size){
+        using(var data=typeof(RecorderForm).Assembly.GetManifestResourceStream(state+".ico")){
+            if(data==null)throw new InvalidDataException("缺少寸眸图标资源。");
+            return new Icon(data,size,size);
+        }
+    }
+    void SetTitleMark(){
+        if(IsHandleCreated && titleMark!=null)
+            SendMessage(Handle,WM_SETICON,IntPtr.Zero,titleMark.Handle);
+    }
+    void RefreshMarks(){
+        string state=session==null || stopping?"idle":session.Paused?"paused":"recording";
+        int shell=ShellDpi();
+        if(state==markState && markDpi==dpi && shellDpi==shell)return;
+        var oldTitle=titleMark;var oldTask=taskMark;var oldTray=trayMark;
+        titleMark=ReadMark(state,Px(16));
+        taskMark=ReadMark(state,Px(32));
+        int pixels=(16*shell+48)/96;
+        trayMark=ReadMark(pixels>=32 && pixels<=40?"tray-"+state:state,pixels);
+        markState=state;markDpi=dpi;shellDpi=shell;
+        Icon=taskMark;
+        SetTitleMark();
+        if(tray!=null)tray.Icon=trayMark;
+        if(oldTitle!=null)oldTitle.Dispose();
+        if(oldTask!=null)oldTask.Dispose();
+        if(oldTray!=null)oldTray.Dispose();
+    }
+    void DisposeMarks(){
+        if(titleMark!=null){titleMark.Dispose();titleMark=null;}
+        if(taskMark!=null){taskMark.Dispose();taskMark=null;}
+        if(trayMark!=null){trayMark.Dispose();trayMark=null;}
+    }
+}

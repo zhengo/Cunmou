@@ -19,7 +19,7 @@ internal sealed partial class RecorderForm {
 
     internal static void Launch() {
         bool first;
-        using(var restore=new EventWaitHandle(false,EventResetMode.AutoReset,@"Local\LocalScreenRecorder.Native.Open.6AA7236B",out first)){
+        using(var restore=new EventWaitHandle(false,EventResetMode.AutoReset,@"Local\LocalScreenRecorder.Native.Open.C1.6AA7236B",out first)){
             if(!first){restore.Set();return;}
             using(var form=new RecorderForm()){
                 var handle=form.Handle;
@@ -31,7 +31,7 @@ internal sealed partial class RecorderForm {
         }
     }
     void InitExtras(){
-        Icon=Icon.ExtractAssociatedIcon(typeof(RecorderForm).Assembly.Location)??SystemIcons.Application;
+        RefreshMarks();
         tips.SetToolTip(keys,"录制时左上角显示常用 Ctrl 组合、方向键和功能键。普通文字、数字和输入框不显示。");
         tips.SetToolTip(stay,"点 × 收到系统托盘。右键托盘图标可完全退出。");
         stage.BackColor=percent.BackColor=Footer;
@@ -41,7 +41,7 @@ internal sealed partial class RecorderForm {
         SetupTrayTimers();
         if(testFolder!=null)return;
         try{if(File.Exists(setting))stay.Checked=File.ReadAllText(setting)!="0";}catch(IOException){}catch(UnauthorizedAccessException){}
-        tray=new NotifyIcon{Icon=Icon,Text="",Visible=stay.Checked};
+        tray=new NotifyIcon{Icon=trayMark,Text="寸眸 · 就绪",Visible=stay.Checked};
         tray.MouseMove+=(s,e)=>OverIcon(Cursor.Position,Environment.TickCount);
         tray.MouseDown+=(s,e)=>{
             DismissPanel();
@@ -57,7 +57,7 @@ internal sealed partial class RecorderForm {
     }
     void CreateTrayMenu(){
         menu=new ContextMenuStrip();
-        menu.Items.Add("打开本地录屏",null,(s,e)=>RestoreWindow());
+        menu.Items.Add("打开寸眸",null,(s,e)=>RestoreWindow());
         trayPause=new ToolStripMenuItem("暂停录制",null,(s,e)=>PauseResume());
         trayStop=new ToolStripMenuItem("停止并保存",null,(s,e)=>StopRecording());
         menu.Items.Add(trayPause);menu.Items.Add(trayStop);
@@ -81,7 +81,7 @@ internal sealed partial class RecorderForm {
         if(tray!=null && stay.Checked && !quitting && !closingAfterSave && e.CloseReason==CloseReason.UserClosing){
             e.Cancel=true; DismissPanel(); Hide(); ScheduleIdle();
             if(!notified || session!=null || compressing){
-                tray.ShowBalloonTip(2500,"本地录屏",session!=null?"录制任务仍在进行，右键托盘图标可停止并保存。":
+                tray.ShowBalloonTip(2500,"寸眸",session!=null?"录制任务仍在进行，右键托盘图标可停止并保存。":
                     compressing?"正在后台压缩，点击图标查看进度。":"已收到托盘，点击图标恢复，右键可退出。",ToolTipIcon.Info);
                 notified=true;
             }
@@ -97,6 +97,7 @@ internal sealed partial class RecorderForm {
         }
     }
     void UpdateExtras(bool ready){
+        RefreshMarks();
         keys.Enabled=ready;
         timer.Enabled=session!=null && !stopping && !session.Paused;
         bar.Visible=stage.Visible=percent.Visible=compressing;
@@ -119,7 +120,7 @@ internal sealed partial class RecorderForm {
             percent.Text=maxProgress+"%";
         }
         bar.Invalidate();
-        if(tray!=null)tray.Text="本地录屏 · "+stage.Text+" "+percent.Text;
+        if(tray!=null)tray.Text="寸眸 · "+stage.Text+" "+percent.Text;
     }
     void ReleaseExtras(){
         DismissPanel();hoverTimer.Dispose();idleTimer.Dispose();
