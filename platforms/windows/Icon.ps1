@@ -1,48 +1,94 @@
-﻿# Draw the icon locally at native Windows sizes. Only the ICO resource ships.
-param([string]$Destination)
-Add-Type -AssemblyName System.Drawing
-Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
-using System;
-using System.IO;
-using System.Drawing;
-using System.Drawing.Imaging;
-using System.Drawing.Drawing2D;
-public static class RecorderIcon {
-    static byte[] Layer(int n) {
-        using(var b=new Bitmap(n,n))
-        using(var g=Graphics.FromImage(b))
-        using(var shape=new GraphicsPath())
-        using(var red=new SolidBrush(Color.FromArgb(214,38,55)))
-        using(var pen=new Pen(Color.White,2f))
-        using(var png=new MemoryStream()) {
-            g.SmoothingMode=SmoothingMode.AntiAlias;
-            g.ScaleTransform(n/32f,n/32f);
-            shape.AddArc(0,0,15,15,180,90);shape.AddArc(17,0,15,15,270,90);
-            shape.AddArc(17,17,15,15,0,90);shape.AddArc(0,17,15,15,90,90);
-            shape.CloseFigure();g.FillPath(red,shape);
-            pen.StartCap=pen.EndCap=LineCap.Round; pen.LineJoin=LineJoin.Round;
-            for(int i=0;i<4;i++) {
-                g.DrawLines(pen,new Point[]{new Point(7,12),new Point(7,7),new Point(12,7)});
-                g.TranslateTransform(32,0);g.RotateTransform(90);
+﻿# Only the build process needs WPF. Render C1 from the brand paths at each size.
+param([Parameter(Mandatory=$true)][string]$Destination)
+$ErrorActionPreference='Stop'
+Add-Type -AssemblyName WindowsBase,PresentationCore
+[xml]$svg=Get-Content -LiteralPath (Join-Path $PSScriptRoot '..\..\docs\cunmou.svg') -Raw -Encoding UTF8
+$tile=$svg.svg.g
+$colors=[Windows.Media.BrushConverter]::new()
+function New-RoundPen($color,$width){
+    $p=[Windows.Media.Pen]::new($colors.ConvertFromString($color),$width)
+    $p.StartLineCap=$p.EndLineCap='Round'
+    $p.LineJoin='Round'
+    return $p
+}
+function Render-Cunmou([int]$size,[string]$state,[switch]$Tray){
+    $small=$size -lt 32
+    $visual=[Windows.Media.DrawingVisual]::new()
+    $d=$visual.RenderOpen()
+    $d.PushTransform([Windows.Media.ScaleTransform]::new($size/128,$size/128))
+    $box=[Windows.Rect]::new(0,0,128,128)
+    $r=[double]$svg.svg.clipPath.rect.rx
+    $d.PushClip([Windows.Media.RectangleGeometry]::new($box,$r,$r))
+    $d.DrawRectangle($colors.ConvertFromString($tile.rect.fill),$null,$box)
+    foreach($path in $tile.path){
+        if($path.stroke){
+            if(!$small){
+                $pen=New-RoundPen $path.stroke ([double]$path.'stroke-width')
+                $d.DrawGeometry($null,$pen,[Windows.Media.Geometry]::Parse($path.d))
             }
-            g.FillEllipse(Brushes.White,10.5f,10.5f,11,11);
-            b.Save(png,ImageFormat.Png);return png.ToArray();
+        }else{
+            $d.DrawGeometry($colors.ConvertFromString($path.fill),$null,[Windows.Media.Geometry]::Parse($path.d))
         }
     }
-    public static void Save(string file) {
-        int[] sizes={16,24,32,48,64,256};
-        using(var w=new BinaryWriter(File.Create(file))) {
-            w.Write((short)0);w.Write((short)1);w.Write((short)sizes.Length);
-            int offset=6+16*sizes.Length;
-            byte[][] layers=Array.ConvertAll(sizes,Layer);
-            for(int i=0;i<sizes.Length;i++){
-                w.Write((byte)sizes[i]);w.Write((byte)sizes[i]);w.Write((short)0);
-                w.Write((short)1);w.Write((short)32);w.Write(layers[i].Length);
-                w.Write(offset);offset+=layers[i].Length;
-            }
-            foreach(var layer in layers)w.Write(layer);
+    if($small){
+        $d.PushTransform([Windows.Media.MatrixTransform]::new(1.72,0,0,1.72,64-31*1.72,36-39*1.72))
+    }elseif($Tray){
+        # A 32 px notification icon still occupies only 16 logical pixels at 200%.
+        # Use all three distinct shapes without losing the full REC wordmark.
+        $d.PushTransform([Windows.Media.MatrixTransform]::new(1.39,0,0,1.39,29-31*1.39,39-39*1.39))
+    }
+    $gold=$tile.circle.fill
+    $center=[Windows.Point]::new(31,39)
+    if($state -eq 'paused'){
+        $d.DrawGeometry($null,(New-RoundPen $gold 8),[Windows.Media.Geometry]::Parse('M24 31V47M38 31V47'))
+    }elseif($state -eq 'idle' -and ($small -or $Tray)){
+        $d.DrawEllipse($null,(New-RoundPen $gold 5),$center,9,9)
+    }else{
+        $color=if($state -eq 'recording'){'#FF5743'}else{$gold}
+        $d.DrawEllipse($colors.ConvertFromString($color),$null,$center,11.5,11.5)
+    }
+    if($small -or $Tray){$d.Pop()}
+    $d.Pop()
+    $d.Pop()
+    $d.Close()
+    $bitmap=[Windows.Media.Imaging.RenderTargetBitmap]::new($size,$size,96,96,[Windows.Media.PixelFormats]::Pbgra32)
+    $bitmap.Render($visual)
+    $encoder=[Windows.Media.Imaging.PngBitmapEncoder]::new()
+    $encoder.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($bitmap))
+    $buffer=[IO.MemoryStream]::new()
+    try{$encoder.Save($buffer);return ,$buffer.ToArray()}finally{$buffer.Dispose()}
+}
+function Write-CunmouIco($path,$sizes,$layers){
+    $writer=[IO.BinaryWriter]::new([IO.File]::Create($path))
+    try{
+        $writer.Write([uint16]0)
+        $writer.Write([uint16]1)
+        $writer.Write([uint16]$sizes.Count)
+        $offset=6+16*$sizes.Count
+        foreach($n in $sizes){
+            $writer.Write([byte]($n%256))
+            $writer.Write([byte]($n%256))
+            $writer.Write([uint16]0)
+            $writer.Write([uint16]1)
+            $writer.Write([uint16]32)
+            $writer.Write([int]$layers[$n].Length)
+            $writer.Write([int]$offset)
+            $offset+=$layers[$n].Length
         }
+        foreach($n in $sizes){$writer.Write([byte[]]$layers[$n])}
+    }finally{$writer.Dispose()}
+}
+$dir=Split-Path -Parent $Destination
+$displaySizes=@(16,20,24,28,32,40,48,64)
+foreach($state in 'idle','recording','paused'){
+    $layers=@{}
+    foreach($n in $displaySizes){$layers[$n]=Render-Cunmou $n $state}
+    Write-CunmouIco (Join-Path $dir "$state.ico") $displaySizes $layers
+    $trayLayers=@{}
+    foreach($n in 32,40){$trayLayers[$n]=Render-Cunmou $n $state -Tray}
+    Write-CunmouIco (Join-Path $dir "tray-$state.ico") @(32,40) $trayLayers
+    if($state -eq 'idle'){
+        foreach($n in 128,256){$layers[$n]=Render-Cunmou $n $state}
+        Write-CunmouIco $Destination ($displaySizes+@(128,256)) $layers
     }
 }
-"@
-[RecorderIcon]::Save($Destination)

@@ -1,7 +1,7 @@
 ﻿$ErrorActionPreference='Stop'
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
-$exe = Join-Path $root 'out\windows\本地录屏.exe'
-$test = Join-Path $root 'tests-output'
+$exe = Join-Path $root 'out\windows-ff-c1\寸眸.exe'
+$test = Join-Path $root 'tests-output\c1\ff'
 New-Item -ItemType Directory -Force -Path $test | Out-Null
 $p = Start-Process -FilePath $exe -ArgumentList ('--self-test "'+$test+'"') -WindowStyle Hidden -Wait -PassThru
 $report = Get-Content -LiteralPath (Join-Path $test 'self-test.txt') -Encoding UTF8

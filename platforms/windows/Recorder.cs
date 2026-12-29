@@ -10,6 +10,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
+[assembly: System.Reflection.AssemblyTitle("寸眸")]
+[assembly: System.Reflection.AssemblyProduct("寸眸 cunmou")]
+
 internal static class Program {
     [STAThread]
     static int Main(string[] args) {
@@ -78,7 +81,7 @@ internal sealed partial class RecorderForm : Form {
         if(testFolder!=null) Shown+=async (sender,args)=>await ExerciseButtons();
         FormClosing+=ClosingWindow;
     }
-    protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); Native.Exclude(Handle); }
+    protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); Native.Exclude(Handle); SetTitleMark(); }
     void FindRecent() { compressed=null;
         try { if(Directory.Exists(folder)) {
             var dir=new DirectoryInfo(folder); var v=Array.FindAll(dir.GetFiles("录屏-*.mp4"), f=>!f.Name.EndsWith(".partial.mp4",StringComparison.OrdinalIgnoreCase) && !f.Name.Contains("-压缩"));

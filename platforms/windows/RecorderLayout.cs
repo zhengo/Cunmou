@@ -26,7 +26,7 @@ internal sealed partial class RecorderForm {
     }
     void BuildInterface() {
         SuspendLayout();
-        Text="本地录屏";
+        Text="寸眸 · FF 版";
         StartPosition=FormStartPosition.CenterScreen;
         FormBorderStyle=FormBorderStyle.FixedSingle;
         MaximizeBox=false;
@@ -98,6 +98,7 @@ internal sealed partial class RecorderForm {
         try {
             int actual=(int)GetDpiForWindow(Handle);
             if(actual>0 && actual!=dpi) FitLayout(actual,Screen.FromHandle(Handle).WorkingArea);
+            RefreshMarks(); SetTitleMark();
         } catch(EntryPointNotFoundException) {}
     }
     protected override void WndProc(ref Message m) {
@@ -107,10 +108,12 @@ internal sealed partial class RecorderForm {
             FitLayout(m.WParam.ToInt32() & 0xffff,area);
             Location=new Point(Math.Max(area.Left,Math.Min(target.X,area.Right-Width)),
                 Math.Max(area.Top,Math.Min(target.Y,area.Bottom-Height)));
+            if(markState!=null)RefreshMarks();
             m.Result=IntPtr.Zero;
             return;
         }
         base.WndProc(ref m);
+        if(m.Msg==0x007e && markState!=null && !IsDisposed && !Disposing)RefreshMarks();
     }
     int Px(int logical) {return (logical*dpi+48)/96;}
     void Place(Control c,int x,int y,int w,int h) {
@@ -167,9 +170,9 @@ internal sealed partial class RecorderForm {
     }
     void SetStatus(string text) {
         status.Text=text;
-        if(tray!=null)tray.Text=CanHover?"":"本地录屏 · "+text;
-        dot.ForeColor=text.Contains("未完成")?ActionButton.Red:session!=null && !stopping ? (session.Paused?Color.DarkOrange:ActionButton.Red)
-            : text.StartsWith("正在")?Color.RoyalBlue:Color.SeaGreen;
+        if(tray!=null)tray.Text="寸眸 · "+text;
+        dot.ForeColor=text.Contains("未完成")?ActionButton.Red:session!=null && !stopping ? (session.Paused?Color.FromArgb(175,117,27):Color.FromArgb(255,87,67))
+            : text.StartsWith("正在")?Color.FromArgb(61,81,80):Color.FromArgb(32,61,64);
         dot.Invalidate();
     }
     void UpdateFiles() {
@@ -212,6 +215,7 @@ internal sealed partial class RecorderForm {
         if(disposing) {ReleaseExtras();timer.Dispose();tips.Dispose();}
         base.Dispose(disposing);
         if(disposing) {
+            DisposeMarks();
             if(clockFont!=null)clockFont.Dispose();
             if(bodyFont!=null)bodyFont.Dispose();
         }
@@ -240,7 +244,8 @@ internal sealed class ActionButton : Button {
         if(SystemInformation.HighContrast) {base.OnPaint(e);return;}
         bool accent=Enabled && (Glyph==Symbol.Record || Glyph==Symbol.Stop);
         Color fill=!Enabled?Color.FromArgb(242,244,247):accent?
-            (pressed?Color.Firebrick:hovered?Color.FromArgb(190,32,46):Red):
+            (Glyph==Symbol.Stop ? (pressed?Color.Firebrick:hovered?Color.FromArgb(184,53,43):Color.FromArgb(195,60,46)) :
+             pressed?Color.FromArgb(26,47,49):hovered?Color.FromArgb(61,81,80):Color.FromArgb(32,61,64)):
             (pressed?Color.FromArgb(224,230,239):hovered?Color.FromArgb(239,243,249):Color.White);
         Color ink=!Enabled?Color.FromArgb(125,136,152):accent?Color.White:ForeColor;
         var g=e.Graphics;
