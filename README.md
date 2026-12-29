@@ -4,13 +4,13 @@
 <h1 align="center">寸眸 cunmou</h1>
 <p align="center"><strong>方寸之间，尽收眼底。</strong></p>
 <p align="center">Windows 无声录屏工具。录制、保存 MP4 和一键压缩都在本机完成。</p>
-<p align="center"><strong>Windows · 0.2.1 预览版 · 便携免安装 · MIT</strong></p>
+<p align="center"><strong>Windows · 0.2.1 正式版 · 便携免安装 · MIT</strong></p>
 <p align="center">
-  <a href="https://github.com/zhengo/LocalScreenRecorder/releases/download/windows-native-v0.2.1/LocalScreenRecorder-Windows-Native-0.2.1.zip"><strong>下载 Windows 原生版 · 129.9 KiB</strong></a>
+  <a href="https://github.com/zhengo/LocalScreenRecorder/releases/download/windows-v0.2.1/Cunmou-Windows-Native-0.2.1.zip"><strong>下载 Windows 原生版 · 129.9 KiB</strong></a>
   &nbsp; · &nbsp;
-  <a href="https://github.com/zhengo/LocalScreenRecorder/releases/download/windows-ff-v0.2.1/LocalScreenRecorder-Windows-FF-0.2.1.zip"><strong>下载 FF 版 · 128.5 KiB</strong></a>
+  <a href="https://github.com/zhengo/LocalScreenRecorder/releases/download/windows-v0.2.1/Cunmou-Windows-FF-0.2.1.zip"><strong>下载 FF 版 · 128.5 KiB</strong></a>
   &nbsp; · &nbsp;
-  <a href="docs/English.md">English</a>
+  <a href="https://github.com/zhengo/LocalScreenRecorder/releases/tag/windows-v0.2.1">发行说明</a> &nbsp; · &nbsp; <a href="https://github.com/zhengo/LocalScreenRecorder/releases/download/windows-v0.2.1/SHA256SUMS.txt">SHA-256</a> &nbsp; · &nbsp; <a href="docs/English.md">English</a>
 </p>
 
 <p align="center"><img src="docs/recorder.png" width="528" alt="录屏主界面，包含屏幕选择、清晰度、鼠标与快捷键选项、保存路径和一键压缩"></p>
@@ -23,7 +23,6 @@
 
 | | Windows 原生版 | FF 版 |
 |---|---|---|
-| 下载与校验 | [原生版发行说明](https://github.com/zhengo/LocalScreenRecorder/releases/tag/windows-native-v0.2.1) · [SHA-256](https://github.com/zhengo/LocalScreenRecorder/releases/download/windows-native-v0.2.1/LocalScreenRecorder-Windows-Native-0.2.1.zip.sha256) | [FF 版发行说明](https://github.com/zhengo/LocalScreenRecorder/releases/tag/windows-ff-v0.2.1) · [SHA-256](https://github.com/zhengo/LocalScreenRecorder/releases/download/windows-ff-v0.2.1/LocalScreenRecorder-Windows-FF-0.2.1.zip.sha256) |
 | 运行条件 | Windows 媒体组件可用，支持 H.264 编码 | 自备支持 libx264 的 `ffmpeg.exe`，放到程序旁或加入 PATH |
 | 编码 | Media Foundation，允许使用硬件编码，初始化失败再尝试软件路径 | FFmpeg 调用 libx264，CPU 编码 |
 | 压缩已有 MP4 | 单路视频，可带一条 AAC 音轨 | 首路视频，复制 MP4 兼容的音轨，可保留多条 |
@@ -31,6 +30,8 @@
 | 源码 | [windows-native](https://github.com/zhengo/LocalScreenRecorder/tree/windows-native) | [main](https://github.com/zhengo/LocalScreenRecorder/tree/main) |
 
 两个 ZIP 都只含程序、说明和 MIT 许可，**FF 版体积未计入 FFmpeg**。同时下载两版时，请分别解压到不同目录。两版均使用 Windows 的 .NET Framework，已在 Windows 11 x64 上验证，尚未签名。下载时请选上面的便携包，GitHub 自动生成的 Source code 包只含源码。
+
+如需校验，下载上方的 `SHA256SUMS.txt`，在下载目录运行 `Get-FileHash .\Cunmou-Windows-*.zip -Algorithm SHA256`，按文件名核对结果。
 
 ## 第一次录制
 
