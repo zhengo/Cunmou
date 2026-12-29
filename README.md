@@ -1,8 +1,9 @@
 <p align="center">
-  <img src="docs/logo.png" width="76" alt="本地录屏图标">
+  <img src="docs/cunmou.svg" width="80" alt="寸眸 cunmou 图标">
 </p>
-<h1 align="center">本地录屏</h1>
-<p align="center">把屏幕操作保存为 MP4。暂停时跳过等待，录完一键压缩。</p>
+<h1 align="center">寸眸 cunmou</h1>
+<p align="center"><strong>方寸之间，尽收眼底。</strong></p>
+<p align="center">Windows 无声录屏工具。录制、保存 MP4 和一键压缩都在本机完成。</p>
 <p align="center"><strong>Windows · 0.2.0 预览版 · 便携免安装 · MIT</strong></p>
 <p align="center">
   <a href="https://github.com/zhengo/LocalScreenRecorder/releases/download/windows-native-v0.2.0/LocalScreenRecorder-Windows-Native-0.2.0.zip"><strong>下载 Windows 原生版 · 45.3 KiB</strong></a>
@@ -13,6 +14,8 @@
 </p>
 
 <p align="center"><img src="docs/recorder.png" width="528" alt="录屏主界面，包含屏幕选择、清晰度、鼠标与快捷键选项、保存路径和一键压缩"></p>
+
+寸眸原名「本地录屏」。0.2.0 预览版的窗口、托盘和程序文件仍沿用旧名，解压后打开 `本地录屏.exe` 即可。
 
 ## 选哪个版本
 
@@ -27,7 +30,7 @@
 | 适合 | 免配 FFmpeg，录制时希望少占内存 | 更在意文件大小，或系统媒体组件不可用 |
 | 源码 | [windows-native](https://github.com/zhengo/LocalScreenRecorder/tree/windows-native) | [main](https://github.com/zhengo/LocalScreenRecorder/tree/main) |
 
-两个 ZIP 都只含程序、说明和 MIT 许可，**FF 版体积未计入 FFmpeg**。请分别解压到不同目录，双击 `本地录屏.exe`。两版均使用 Windows 的 .NET Framework，已在 Windows 11 x64 上验证，尚未签名。下载时请选上面的便携包，GitHub 自动生成的 Source code 包只含源码。
+两个 ZIP 都只含程序、说明和 MIT 许可，**FF 版体积未计入 FFmpeg**。同时下载两版时，请分别解压到不同目录。两版均使用 Windows 的 .NET Framework，已在 Windows 11 x64 上验证，尚未签名。下载时请选上面的便携包，GitHub 自动生成的 Source code 包只含源码。
 
 ## 第一次录制
 

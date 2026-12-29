@@ -1,8 +1,14 @@
-# Local Screen Recorder
+<img src="cunmou.svg" width="72" alt="cunmou logo">
+
+# cunmou · 寸眸
+
+方寸之间，尽收眼底。
 
 [中文](../README.md) · Windows 0.2.0 preview · MIT · Portable · Offline
 
-Record a display to a silent H.264 MP4. Pause and resume without leaving gaps in the video. Use the tray controls, highlight clicks, or show selected shortcuts. Compression keeps the original and only saves a smaller copy after a decode check.
+**cunmou** is a silent screen recorder for Windows, formerly called 本地录屏 (Local Screen Recorder). Recording and compression run entirely on your PC. The 0.2.0 preview still uses the original name in the app and executable.
+
+Save a display recording as an H.264 MP4. Pause and resume without leaving gaps in the video. Use the tray controls, highlight clicks, or show selected shortcuts. Compression keeps the original and only saves a smaller copy after a decode check.
 
 <img src="recorder.png" width="528" alt="Recorder controls, display selection, quality and folder">
 
