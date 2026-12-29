@@ -1,0 +1,7 @@
+/out/
+/tests-output/
+/Recordings/
+*.mp4
+*.zip
+*.exe
+
