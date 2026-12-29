@@ -13,6 +13,18 @@ internal sealed partial class RecorderForm {
     const int WM_SETICON=0x80;
     Icon titleMark,taskMark,trayMark;
     string markState;
+    // Let the user see Stop even when the encoder finalizes immediately.
+    // This one-shot UI timer never delays saving or the next recording.
+    System.Windows.Forms.Timer stoppedPulse;
+    void ConfirmStop(){
+        if(tray==null || !tray.Visible)return;
+        if(stoppedPulse==null){
+            stoppedPulse=new System.Windows.Forms.Timer{Interval=1200};
+            stoppedPulse.Tick+=(s,e)=>{stoppedPulse.Stop();RefreshMarks();};
+        }
+        stoppedPulse.Stop();
+        stoppedPulse.Start();
+    }
     int markDpi,shellDpi;
 
     int ShellDpi(){
@@ -37,14 +49,17 @@ internal sealed partial class RecorderForm {
     }
     void RefreshMarks(){
         string state=session==null || stopping?"idle":session.Paused?"paused":"recording";
+        if(stoppedPulse!=null && (compressing || (session!=null && !stopping)))stoppedPulse.Stop();
+        bool stopped=stopping || (stoppedPulse!=null && stoppedPulse.Enabled);
+        string trayState=stopped?"stopped":state;
         int shell=ShellDpi();
-        if(state==markState && markDpi==dpi && shellDpi==shell)return;
+        if(trayState==markState && markDpi==dpi && shellDpi==shell)return;
         var oldTitle=titleMark;var oldTask=taskMark;var oldTray=trayMark;
         titleMark=ReadMark(state,Px(16));
         taskMark=ReadMark(state,Px(32));
         int pixels=(16*shell+48)/96;
-        trayMark=ReadMark(pixels>=32 && pixels<=40?"tray-"+state:state,pixels);
-        markState=state;markDpi=dpi;shellDpi=shell;
+        trayMark=ReadMark("tray-"+trayState,pixels);
+        markState=trayState;markDpi=dpi;shellDpi=shell;
         Icon=taskMark;
         SetTitleMark();
         if(tray!=null)tray.Icon=trayMark;
@@ -53,6 +68,7 @@ internal sealed partial class RecorderForm {
         if(oldTray!=null)oldTray.Dispose();
     }
     void DisposeMarks(){
+        if(stoppedPulse!=null){stoppedPulse.Dispose();stoppedPulse=null;}
         if(titleMark!=null){titleMark.Dispose();titleMark=null;}
         if(taskMark!=null){taskMark.Dispose();taskMark=null;}
         if(trayMark!=null){trayMark.Dispose();trayMark=null;}

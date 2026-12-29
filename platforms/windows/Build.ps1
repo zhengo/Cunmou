@@ -12,6 +12,7 @@ $marks=foreach($state in 'idle','recording','paused'){
     "/resource:$out\$state.ico,$state.ico"
     "/resource:$out\tray-$state.ico,tray-$state.ico"
 }
+$marks+="/resource:$out\tray-stopped.ico,tray-stopped.ico"
 & $csc "/win32icon:$icon" @marks "/r:$wpf\UIAutomationClient.dll" "/r:$wpf\UIAutomationTypes.dll" "/r:$wpf\WindowsBase.dll" /nologo /codepage:65001 /optimize+ /platform:anycpu /target:winexe "/out:$exe" /r:System.Windows.Forms.dll /r:System.Drawing.dll (Join-Path $PSScriptRoot 'Recorder.cs') (Join-Path $PSScriptRoot 'RecorderLayout.cs') (Join-Path $PSScriptRoot 'MediaSession.cs') (Join-Path $PSScriptRoot 'DesktopFrames.cs') (Join-Path $PSScriptRoot 'Extras.cs') (Join-Path $PSScriptRoot 'BrandIcons.cs') (Join-Path $PSScriptRoot 'ShortcutHint.cs') (Join-Path $PSScriptRoot 'TrayPanel.cs')
 if ($LASTEXITCODE -ne 0) { throw 'Compile failed' }
 Get-Item -LiteralPath $exe

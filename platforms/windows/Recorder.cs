@@ -125,7 +125,7 @@ internal sealed partial class RecorderForm : Form {
             current=new Session(path,bounds,size,pointer.Checked,clicks.Checked,q==2?24:30,testFolder!=null,keys.Checked);
             session=current; current.Start(); RefreshControls(); ShowLive();
             string completed=await current.Job;
-            latest=completed; compressed=null; SetStatus("已保存");
+            latest=completed; compressed=null; ConfirmStop(); SetStatus("已保存");
         } catch(Exception e) {
             SetStatus("录制未完成");
             if(testFolder!=null)testFault=e;
