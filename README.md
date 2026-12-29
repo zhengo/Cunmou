@@ -4,18 +4,18 @@
 <h1 align="center">寸眸 cunmou</h1>
 <p align="center"><strong>方寸之间，尽收眼底。</strong></p>
 <p align="center">Windows 无声录屏工具。录制、保存 MP4 和一键压缩都在本机完成。</p>
-<p align="center"><strong>Windows · 0.2.0 预览版 · 便携免安装 · MIT</strong></p>
+<p align="center"><strong>Windows · 0.2.1 预览版 · 便携免安装 · MIT</strong></p>
 <p align="center">
-  <a href="https://github.com/zhengo/LocalScreenRecorder/releases/download/windows-native-v0.2.0/LocalScreenRecorder-Windows-Native-0.2.0.zip"><strong>下载 Windows 原生版 · 45.3 KiB</strong></a>
+  <a href="https://github.com/zhengo/LocalScreenRecorder/releases/download/windows-native-v0.2.1/LocalScreenRecorder-Windows-Native-0.2.1.zip"><strong>下载 Windows 原生版 · 129.9 KiB</strong></a>
   &nbsp; · &nbsp;
-  <a href="https://github.com/zhengo/LocalScreenRecorder/releases/download/windows-ff-v0.2.0/LocalScreenRecorder-Windows-FF-0.2.0.zip"><strong>下载 FF 版 · 43.8 KiB</strong></a>
+  <a href="https://github.com/zhengo/LocalScreenRecorder/releases/download/windows-ff-v0.2.1/LocalScreenRecorder-Windows-FF-0.2.1.zip"><strong>下载 FF 版 · 128.5 KiB</strong></a>
   &nbsp; · &nbsp;
   <a href="docs/English.md">English</a>
 </p>
 
 <p align="center"><img src="docs/recorder.png" width="528" alt="录屏主界面，包含屏幕选择、清晰度、鼠标与快捷键选项、保存路径和一键压缩"></p>
 
-**图示为「叠山」开发版预览。** 寸眸原名「本地录屏」。上方下载的 0.2.0 仍沿用旧图标和旧名称，解压后打开 `本地录屏.exe` 即可。
+**解压后双击 `寸眸.exe` 即可使用。** 从「本地录屏」升级时，请先在托盘退出旧程序。新版本沿用原来的默认录像目录，旧录像无需搬动。
 
 ## 选哪个版本
 
@@ -23,7 +23,7 @@
 
 | | Windows 原生版 | FF 版 |
 |---|---|---|
-| 下载与校验 | [Native ZIP](https://github.com/zhengo/LocalScreenRecorder/releases/download/windows-native-v0.2.0/LocalScreenRecorder-Windows-Native-0.2.0.zip) · [SHA-256](https://github.com/zhengo/LocalScreenRecorder/releases/tag/windows-native-v0.2.0) | [FF ZIP](https://github.com/zhengo/LocalScreenRecorder/releases/download/windows-ff-v0.2.0/LocalScreenRecorder-Windows-FF-0.2.0.zip) · [SHA-256](https://github.com/zhengo/LocalScreenRecorder/releases/tag/windows-ff-v0.2.0) |
+| 下载与校验 | [原生版发行说明](https://github.com/zhengo/LocalScreenRecorder/releases/tag/windows-native-v0.2.1) · [SHA-256](https://github.com/zhengo/LocalScreenRecorder/releases/download/windows-native-v0.2.1/LocalScreenRecorder-Windows-Native-0.2.1.zip.sha256) | [FF 版发行说明](https://github.com/zhengo/LocalScreenRecorder/releases/tag/windows-ff-v0.2.1) · [SHA-256](https://github.com/zhengo/LocalScreenRecorder/releases/download/windows-ff-v0.2.1/LocalScreenRecorder-Windows-FF-0.2.1.zip.sha256) |
 | 运行条件 | Windows 媒体组件可用，支持 H.264 编码 | 自备支持 libx264 的 `ffmpeg.exe`，放到程序旁或加入 PATH |
 | 编码 | Media Foundation，允许使用硬件编码，初始化失败再尝试软件路径 | FFmpeg 调用 libx264，CPU 编码 |
 | 压缩已有 MP4 | 单路视频，可带一条 AAC 音轨 | 首路视频，复制 MP4 兼容的音轨，可保留多条 |
@@ -43,9 +43,13 @@
 
 默认关闭到托盘。点 × 后，录制或压缩仍会继续。把鼠标停在托盘图标上即可打开面板，开始录制需要手动点击。右键可退出程序。
 
-开发版的托盘图标用形状区分状态。金色空心环表示待机，红色实心点表示录制，金色双竖表示暂停。下图来自 Windows 11 在 200% 缩放下的实际通知区。
+**0.2.1 的托盘图标不再显示 REC。** 状态符号居中放大，山形背景淡化。停止时出现白色方块，保存完成约 1.2 秒后恢复空心环。下表使用两版在 Windows 11 通知区实测一致的 32 × 32 像素图标（200% 缩放）。
 
-<p align="center"><img src="docs/tray-idle.png" width="32" alt="待机金环">　待机　　<img src="docs/tray-recording.png" width="32" alt="录制红点">　录制　　<img src="docs/tray-paused.png" width="32" alt="暂停双竖">　暂停</p>
+| 待机 | 录制中 | 已暂停 | 停止并保存 |
+|:---:|:---:|:---:|:---:|
+| ![金色空心环](docs/tray-idle.png) | ![红色实心圆](docs/tray-recording.png) | ![金色双竖](docs/tray-paused.png) | ![白色方块](docs/tray-saving.png) |
+
+暂停后点 **继续**，图标会重新变为红色实心圆。托盘图标若藏在折叠区，先点任务栏上的上箭头。
 
 | 待机 · 约 0.25 秒 | 录制中 · 约 0.9 秒 | 已暂停 · 约 0.9 秒 |
 |:---:|:---:|:---:|
@@ -63,7 +67,9 @@
 
 **敏感操作前请暂停。** 快捷键过滤无法遮盖屏幕上已有的密码、通知或私人内容。程序会请求系统排除录屏窗口，实际结果受系统和捕获方式影响。锁屏、安全桌面和受保护内容不在支持范围内。
 
-## 同一张 CAD 图，实际录制结果
+## CAD 实录参考（0.2.0）
+
+以下是 0.2.0 的短测记录。0.2.1 复测了系统托盘、合成录制、暂停恢复、解码和压缩，未重跑 CAD 性能测试。
 
 在同一台 Windows 11 x64 电脑上，用 eDrawings 打开无敏感信息的法兰 DXF 样图。两次均使用 DXGI，原始分辨率 3072 × 1920，保留鼠标，关闭快捷键提示。每段约 11.47 秒，共 344 帧。静止画面中，细字如 `12.58`、`R3.25` 和 `±0.05` 的数值都可辨认。
 
@@ -94,7 +100,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\platforms\windows\Build.ps
 powershell -NoProfile -ExecutionPolicy Bypass -File .\platforms\windows\Test.ps1
 ```
 
-FF 版生成到 `out\windows`，原生版生成到 `out\windows-native`。完整开发自检需在 PATH 中提供 FFmpeg 和 FFprobe，用来生成测试片并独立检查结果。原生版测试在启动待测程序时移除它们的搜索路径。合成自检不抓取桌面。
+FF 版生成到 `out\windows-ff-c1\寸眸.exe`，原生版生成到 `out\windows-native-c1\寸眸.exe`。完整开发自检需在 PATH 中提供 FFmpeg 和 FFprobe，用来生成测试片并独立检查结果。原生版测试在启动待测程序时移除它们的搜索路径。合成自检不抓取桌面。
 
 ## 许可
 
