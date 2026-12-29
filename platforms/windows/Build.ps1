@@ -5,7 +5,10 @@ New-Item -ItemType Directory -Force -Path $out | Out-Null
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 if (!(Test-Path -LiteralPath $csc)) { throw 'Missing .NET Framework C# compiler' }
 $exe = Join-Path $out '本地录屏.exe'
-& $csc /nologo /codepage:65001 /optimize+ /platform:anycpu /target:winexe "/out:$exe" /r:System.Windows.Forms.dll /r:System.Drawing.dll (Join-Path $PSScriptRoot 'Recorder.cs')
+$icon=Join-Path $out 'Recorder.ico'
+& (Join-Path $PSScriptRoot 'Icon.ps1') -Destination $icon
+$wpf=Join-Path (Split-Path -Parent $csc) 'WPF'
+& $csc "/win32icon:$icon" "/r:$wpf\UIAutomationClient.dll" "/r:$wpf\UIAutomationTypes.dll" "/r:$wpf\WindowsBase.dll" /nologo /codepage:65001 /optimize+ /platform:anycpu /target:winexe "/out:$exe" /r:System.Windows.Forms.dll /r:System.Drawing.dll (Join-Path $PSScriptRoot 'Recorder.cs') (Join-Path $PSScriptRoot 'RecorderLayout.cs') (Join-Path $PSScriptRoot 'DesktopFrames.cs') (Join-Path $PSScriptRoot 'Extras.cs') (Join-Path $PSScriptRoot 'ShortcutHint.cs') (Join-Path $PSScriptRoot 'TrayPanel.cs')
 if ($LASTEXITCODE -ne 0) { throw 'Compile failed' }
 Get-Item -LiteralPath $exe
 
