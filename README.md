@@ -3,7 +3,7 @@
 </p>
 <h1 align="center">寸眸 cunmou</h1>
 <p align="center"><strong>方寸之间，尽收眼底。</strong></p>
-<p align="center">Windows 无声录屏工具。录制、保存 MP4 和一键压缩都在本机完成。</p>
+<p align="center">在 Windows 上录一段操作演示，只保留画面。录制、保存和压缩 MP4 都在本机完成。</p>
 <p align="center"><strong>Windows · 0.2.1 正式版 · 便携免安装 · MIT</strong></p>
 <p align="center">
   <a href="https://github.com/zhengo/LocalScreenRecorder/releases/download/windows-v0.2.1/Cunmou-Windows-Native-0.2.1.zip"><strong>下载 Windows 原生版 · 129.9 KiB</strong></a>
@@ -106,3 +106,10 @@ FF 版生成到 `out\windows-ff-c1\寸眸.exe`，原生版生成到 `out\windows
 ## 许可
 
 项目代码使用 [MIT 许可证](LICENSE)，允许商用、修改和再分发，须保留版权声明和许可文本。FFmpeg 及其组件遵循各自许可证，未随本项目分发。
+
+<details>
+<summary>项目分享图</summary>
+
+![寸眸项目分享图](docs/project-cover.png)
+
+</details>
