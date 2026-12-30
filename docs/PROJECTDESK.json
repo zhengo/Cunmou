@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "sources": {
+    "features": {
+      "path": "docs/FEATURES.md",
+      "rows": [
+        {
+          "id": "F-001",
+          "title": "官网入口预留",
+          "status": "待验收",
+          "priority": "待确认",
+          "platforms": [
+            "Windows"
+          ],
+          "checks": {
+            "Windows": "待验"
+          }
+        }
+      ]
+    },
+    "bugs": {
+      "path": "docs/BUGS.md",
+      "rows": []
+    },
+    "decisions": {
+      "path": "docs/DECISIONS.md",
+      "rows": [
+        {
+          "id": "D-001",
+          "title": "两种 Windows 实现共用正式发行页",
+          "status": "已采用",
+          "platforms": [
+            "Windows"
+          ],
+          "actual": "0.2.1"
+        }
+      ]
+    },
+    "releases": {
+      "path": "",
+      "rows": [
+        {
+          "id": "windows-v0.2.1",
+          "title": "寸眸 cunmou 0.2.1 · Windows 原生版与 FF 版",
+          "status": "正式发布",
+          "platforms": [
+            "Windows"
+          ],
+          "actual": "0.2.1",
+          "updated": "2026-12-29"
+        },
+        {
+          "id": "windows-native-v0.2.1",
+          "title": "寸眸 cunmou 0.2.1 · Windows 原生版",
+          "status": "预发布",
+          "platforms": [
+            "Windows"
+          ],
+          "actual": "0.2.1",
+          "updated": "2026-12-29"
+        },
+        {
+          "id": "windows-native-v0.2.0",
+          "title": "本地录屏 · Windows Native 0.2.0",
+          "status": "预发布",
+          "platforms": [
+            "Windows"
+          ],
+          "actual": "0.2.0",
+          "updated": "2026-12-29"
+        },
+        {
+          "id": "windows-ff-v0.2.1",
+          "title": "寸眸 cunmou 0.2.1 · Windows FF 版",
+          "status": "预发布",
+          "platforms": [
+            "Windows"
+          ],
+          "actual": "0.2.1",
+          "updated": "2026-12-29"
+        },
+        {
+          "id": "windows-ff-v0.2.0",
+          "title": "本地录屏 · Windows FF 0.2.0",
+          "status": "预发布",
+          "platforms": [
+            "Windows"
+          ],
+          "actual": "0.2.0",
+          "updated": "2026-12-29"
+        }
+      ]
+    }
+  }
+}
