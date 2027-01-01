@@ -4,7 +4,7 @@
 
 方寸之间，尽收眼底。
 
-[中文](../README.md) · [Windows 0.2.1](https://github.com/zhengo/LocalScreenRecorder/releases/tag/windows-v0.2.1) · MIT · Portable · Offline
+[中文](../README.md) · [Windows 0.2.1](https://github.com/zhengo/Cunmou/releases/tag/windows-v0.2.1) · MIT · Portable · Offline
 
 **cunmou** is a silent screen recorder for Windows, formerly called 本地录屏 (Local Screen Recorder). Recording and compression run entirely on your PC. Version 0.2.1 introduces the mountain icon and centered, text-free tray controls. Exit the old app from its tray menu before upgrading. Your default recordings folder stays the same.
 
@@ -14,13 +14,13 @@ Save a display recording as an H.264 MP4. Pause and resume without leaving gaps 
 
 | | Windows Native | FF |
 |---|---|---|
-| Download | [Native ZIP, 129.9 KiB](https://github.com/zhengo/LocalScreenRecorder/releases/download/windows-v0.2.1/Cunmou-Windows-Native-0.2.1.zip) | [FF ZIP, 128.5 KiB](https://github.com/zhengo/LocalScreenRecorder/releases/download/windows-v0.2.1/Cunmou-Windows-FF-0.2.1.zip) |
-| Source | [windows-native](https://github.com/zhengo/LocalScreenRecorder/tree/windows-native) | [main](https://github.com/zhengo/LocalScreenRecorder/tree/main) |
+| Download | [Native ZIP, 129.9 KiB](https://github.com/zhengo/Cunmou/releases/download/windows-v0.2.1/Cunmou-Windows-Native-0.2.1.zip) | [FF ZIP, 128.5 KiB](https://github.com/zhengo/Cunmou/releases/download/windows-v0.2.1/Cunmou-Windows-FF-0.2.1.zip) |
+| Source | [windows-native](https://github.com/zhengo/Cunmou/tree/windows-native) | [main](https://github.com/zhengo/Cunmou/tree/main) |
 | Runtime | Windows Media Foundation with H.264 encoding | Supply an FFmpeg build with libx264 beside the app or on PATH |
 | Compress MP4 | One video and optional single AAC track | First video and compatible audio tracks |
 | Best for | Simple setup and lower recording memory in our test | Smaller files in our test |
 
-Extract the ZIP and open `寸眸.exe`. The UI is in Chinese. Both editions use .NET Framework and were tested on Windows 11 x64. The builds are unsigned. Check the ZIP hash against the matching filename in [SHA256SUMS.txt](https://github.com/zhengo/LocalScreenRecorder/releases/download/windows-v0.2.1/SHA256SUMS.txt). Both editions share [one release page](https://github.com/zhengo/LocalScreenRecorder/releases/tag/windows-v0.2.1). The FF download excludes FFmpeg.
+Extract the ZIP and open `寸眸.exe`. The UI is in Chinese. Both editions use .NET Framework and were tested on Windows 11 x64. The builds are unsigned. Check the ZIP hash against the matching filename in [SHA256SUMS.txt](https://github.com/zhengo/Cunmou/releases/download/windows-v0.2.1/SHA256SUMS.txt). Both editions share [one release page](https://github.com/zhengo/Cunmou/releases/tag/windows-v0.2.1). The FF download excludes FFmpeg.
 
 **Start** 开始录制 · **Pause** 暂停录制 · **Resume** 继续录制 · **Stop and save** 停止并保存 · **Compress** 一键压缩
 
